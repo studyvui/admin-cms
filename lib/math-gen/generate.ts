@@ -5,6 +5,8 @@ import type { GeneratedMathQuestion, MathTemplate, MathGenReport, OptionsType } 
 import { resolveVarsWithCondition, renderText, evaluateFormula, generateDistractors } from "./evaluate";
 
 const SIGNS = new Set([">", "<", "="]);
+/** Quá số slot liên tiếp hỏng điều kiện này thì dừng sớm (tránh chạy ~2000 lần thử x 100 câu khi mẫu bất khả thi). */
+const MAX_CONSECUTIVE_CONDITION_FAILS = 3;
 let _seq = 0;
 
 function newId(templateId: string): string {
@@ -22,7 +24,10 @@ export interface GenerateOpts {
   builtinParams?: Record<string, number>;
 }
 
-/** Sinh 1 câu hỏi từ template. */
+/**
+ * Sinh 1 câu hỏi từ template. Trả `null` khi mẫu người dùng có `condition` mà không bốc được
+ * bộ biến nào thoả (điều kiện quá chặt) — KHÔNG trả đề vi phạm điều kiện. Mẫu built-in không bao giờ null.
+ */
 export function generateOne(
   template: MathTemplate,
   grade: number,
@@ -30,7 +35,7 @@ export function generateOne(
   difficulty: number,
   lessonType?: string,
   builtinParams?: Record<string, number>,
-): GeneratedMathQuestion {
+): GeneratedMathQuestion | null {
   let text: string;
   let options: string[];
   let correct: string;
@@ -44,7 +49,9 @@ export function generateOne(
     correct = raw.correct_answer;
     optionsType = SIGNS.has(correct) ? "comparison" : "numeric";
   } else {
-    vars = resolveVarsWithCondition(template.vars, template.condition);
+    const resolved = resolveVarsWithCondition(template.vars, template.condition);
+    if (!resolved) return null;
+    vars = resolved;
     text = renderText(template.text, vars);
     const r = evaluateFormula(template.formula, vars);
     optionsType = r.optionsType;
@@ -81,13 +88,24 @@ export function generateBatch(
   const count = Math.min(100, Math.max(1, opts.count || 10));
   const questions: GeneratedMathQuestion[] = [];
   const seen = new Set<string>();
-  const report: MathGenReport = { generated: 0, skipped_dup: 0 };
+  const report: MathGenReport = { generated: 0, skipped_dup: 0, skipped_condition: 0 };
+  let consecutiveConditionFails = 0;
 
   for (let i = 0; i < count; i++) {
+    // Mẫu có điều kiện hầu như không thoả: bỏ nốt các slot còn lại thay vì thử ~2000 lần cho từng câu.
+    if (consecutiveConditionFails >= MAX_CONSECUTIVE_CONDITION_FAILS) {
+      report.skipped_condition += count - i;
+      break;
+    }
     const difficulty = (i % 3) + 1;
     let placed = false;
+    let conditionFailed = false;
     for (let attempt = 0; attempt < 8; attempt++) {
       const q = generateOne(template, opts.grade, opts.week, difficulty, opts.lessonType, opts.builtinParams);
+      if (!q) {
+        conditionFailed = true;
+        break;
+      }
       const sig = signature(q);
       if (seen.has(sig)) {
         report.skipped_dup++;
@@ -100,10 +118,21 @@ export function generateBatch(
       break;
     }
     // nếu không tránh được trùng (miền giá trị quá nhỏ) → vẫn nhận câu cuối
-    if (!placed) {
+    if (!placed && !conditionFailed) {
       const q = generateOne(template, opts.grade, opts.week, difficulty, opts.lessonType, opts.builtinParams);
-      questions.push(q);
-      report.generated++;
+      if (q) {
+        questions.push(q);
+        report.generated++;
+        placed = true;
+      } else {
+        conditionFailed = true;
+      }
+    }
+    if (placed) {
+      consecutiveConditionFails = 0;
+    } else {
+      report.skipped_condition++;
+      consecutiveConditionFails++;
     }
   }
 

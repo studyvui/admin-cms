@@ -84,7 +84,35 @@ describe("resolveVarsWithCondition", () => {
     ];
     for (let i = 0; i < 300; i++) {
       const r = resolveVarsWithCondition(vars, "a >= b");
-      expect(Number(r.a)).toBeGreaterThanOrEqual(Number(r.b));
+      expect(r).not.toBeNull();
+      expect(Number(r!.a)).toBeGreaterThanOrEqual(Number(r!.b));
+    }
+  });
+
+  it("điều kiện bất khả thi → null, không trả bộ số vi phạm", () => {
+    const vars = [{ name: "a", type: "number" as const, min: 1, max: 10 }];
+    expect(resolveVarsWithCondition(vars, "a > 100")).toBeNull();
+  });
+
+  it("điều kiện hiếm nhưng thoả được → không bao giờ null", () => {
+    const vars = [
+      { name: "a", type: "number" as const, min: 1, max: 8 },
+      { name: "b", type: "number" as const, min: 1, max: 8 },
+      { name: "c", type: "number" as const, min: 2, max: 16 },
+    ];
+    for (let i = 0; i < 200; i++) {
+      const r = resolveVarsWithCondition(vars, "c === a + b");
+      expect(r).not.toBeNull();
+      expect(Number(r!.c)).toBe(Number(r!.a) + Number(r!.b));
+    }
+  });
+
+  it("không điều kiện (rỗng / khoảng trắng / undefined) → luôn trả bộ biến", () => {
+    const vars = [{ name: "a", type: "number" as const, min: 1, max: 10 }];
+    for (const cond of ["", "   ", undefined, null]) {
+      const r = resolveVarsWithCondition(vars, cond);
+      expect(r).not.toBeNull();
+      expect(Number(r!.a)).toBeGreaterThanOrEqual(1);
     }
   });
 });
@@ -174,7 +202,8 @@ describe("built-in templates", () => {
   });
   it("mỗi built-in sinh được câu hợp lệ", () => {
     for (const t of getAllBuiltins()) {
-      const q = generateOne(t, 1, 1, 2);
+      const q = generateOne(t, 1, 1, 2)!;
+      expect(q).not.toBeNull();
       expect(q.text.length).toBeGreaterThan(0);
       expect(q.options).toContain(q.correct_answer);
     }
@@ -184,11 +213,12 @@ describe("built-in templates", () => {
     const seqTpl = getBuiltinsForLessonType("sequence").find((t) => t.id === "TPL_SEQ_01");
     expect(seqTpl?.builtinGenerator).toBeTypeOf("function");
     for (let i = 0; i < 20; i++) {
-      const q = generateOne(seqTpl!, 1, 1, 1, undefined, { startMin: 5, startMax: 5, stepMin: 2, stepMax: 2 });
+      const q = generateOne(seqTpl!, 1, 1, 1, undefined, { startMin: 5, startMax: 5, stepMin: 2, stepMax: 2 })!;
       expect(q.text).toContain("5, 7, 9, 11");
     }
     // không truyền params → vẫn dùng default cũ (start 0-19, step 1-5), không lỗi
-    const qDefault = generateOne(seqTpl!, 1, 1, 1);
+    const qDefault = generateOne(seqTpl!, 1, 1, 1)!;
+    expect(qDefault).not.toBeNull();
     expect(qDefault.text.length).toBeGreaterThan(0);
     expect(qDefault.options).toContain(qDefault.correct_answer);
   });
@@ -240,5 +270,76 @@ describe("toBulkRows export", () => {
     const { rows, skipped } = toBulkRows(questions, { grade: 1, week: 3 });
     expect(rows.length).toBe(0);
     expect(skipped.length).toBe(5);
+  });
+});
+
+describe("generateOne / generateBatch: điều kiện (mục 82)", () => {
+  const base: MathTemplate = {
+    id: "CTPL_COND",
+    source: "user",
+    lessonType: "calculation",
+    skill: "addition",
+    grade: 1,
+    text: "Tính: {a} + 1 = ?",
+    formula: "a + 1",
+    vars: [{ name: "a", type: "number", min: 1, max: 10 }],
+    distractorCount: 3,
+  };
+  const impossible: MathTemplate = { ...base, condition: "a > 100" };
+
+  it("generateOne: mẫu có điều kiện bất khả thi → null", () => {
+    expect(generateOne(impossible, 1, 1, 2)).toBeNull();
+  });
+
+  it("generateOne: mẫu built-in không bao giờ null", () => {
+    const add = getAllBuiltins().find((t) => t.id === "TPL_ADD_01")!;
+    expect(generateOne(add, 1, 1, 2)).not.toBeNull();
+  });
+
+  it("generateBatch: điều kiện bất khả thi + count 100 → 0 câu, bỏ đủ 100, xong < 1 giây", () => {
+    const t0 = performance.now();
+    const { questions, report } = generateBatch(impossible, { grade: 1, week: 1, count: 100 });
+    const ms = performance.now() - t0;
+    expect(questions.length).toBe(0);
+    expect(report.generated).toBe(0);
+    expect(report.skipped_condition).toBe(100);
+    expect(ms).toBeLessThan(1000);
+  });
+
+  it("generateBatch: điều kiện thoả được nhưng hiếm → mọi câu trả về thoả điều kiện, generated + bỏ = count", () => {
+    const tpl: MathTemplate = {
+      ...base,
+      text: "{a} + {b} = ? (mục tiêu {c})",
+      formula: "a + b",
+      vars: [
+        { name: "a", type: "number", min: 1, max: 8 },
+        { name: "b", type: "number", min: 1, max: 8 },
+        { name: "c", type: "number", min: 2, max: 16 },
+      ],
+      condition: "c === a + b",
+    };
+    const { questions, report } = generateBatch(tpl, { grade: 1, week: 1, count: 30 });
+    expect(report.generated + report.skipped_condition).toBe(30);
+    expect(questions.length).toBe(report.generated);
+    for (const q of questions) {
+      expect(Number(q.vars.c)).toBe(Number(q.vars.a) + Number(q.vars.b));
+    }
+  });
+
+  it("generateBatch: miền nhỏ + điều kiện (nhánh trùng) → vẫn đủ câu và mọi câu thoả điều kiện", () => {
+    const tpl: MathTemplate = {
+      ...base,
+      vars: [{ name: "a", type: "number", min: 1, max: 2 }],
+      condition: "a === 1",
+    };
+    const { questions, report } = generateBatch(tpl, { grade: 1, week: 1, count: 5 });
+    expect(report.generated).toBe(5);
+    expect(report.skipped_condition).toBe(0);
+    for (const q of questions) expect(q.vars.a).toBe(1);
+  });
+
+  it("generateBatch: mẫu không điều kiện → skipped_condition = 0", () => {
+    const { report } = generateBatch(base, { grade: 1, week: 1, count: 10 });
+    expect(report.skipped_condition).toBe(0);
   });
 });
