@@ -5,7 +5,10 @@ import type { GeneratedMathQuestion, MathTemplate, MathGenReport, OptionsType } 
 import { resolveVarsWithCondition, renderText, evaluateFormula, generateDistractors } from "./evaluate";
 
 const SIGNS = new Set([">", "<", "="]);
-/** Quá số slot liên tiếp hỏng điều kiện này thì dừng sớm (tránh chạy ~2000 lần thử x 100 câu khi mẫu bất khả thi). */
+/**
+ * Mẫu bất khả thi: chưa sinh được câu nào mà đã hỏng liên tiếp chừng này slot thì dừng sớm (tránh ~2000 lần thử x 100 câu).
+ * Đã có câu thoả rồi thì KHÔNG dừng sớm — mẫu thoả được nhưng hiếm vẫn phải được thử đủ các slot (review mục 82).
+ */
 const MAX_CONSECUTIVE_CONDITION_FAILS = 3;
 let _seq = 0;
 
@@ -92,8 +95,8 @@ export function generateBatch(
   let consecutiveConditionFails = 0;
 
   for (let i = 0; i < count; i++) {
-    // Mẫu có điều kiện hầu như không thoả: bỏ nốt các slot còn lại thay vì thử ~2000 lần cho từng câu.
-    if (consecutiveConditionFails >= MAX_CONSECUTIVE_CONDITION_FAILS) {
+    // Mẫu bất khả thi (chưa câu nào thoả): bỏ nốt các slot còn lại thay vì thử ~2000 lần cho từng câu.
+    if (report.generated === 0 && consecutiveConditionFails >= MAX_CONSECUTIVE_CONDITION_FAILS) {
       report.skipped_condition += count - i;
       break;
     }
