@@ -289,7 +289,11 @@ export default function AiGenerateMathPage() {
 
             {report && (
               <div
-                className={`grid gap-2 text-center text-xs ${report.skipped_condition > 0 ? "grid-cols-3" : "grid-cols-2"}`}
+                className={
+                  report.skipped_condition > 0
+                    ? "grid grid-cols-3 gap-2 text-center text-xs"
+                    : "grid grid-cols-2 gap-2 text-center text-xs"
+                }
               >
                 <div className="rounded-md border p-2">
                   <div className="text-lg font-bold text-emerald-600">{report.generated}</div>
