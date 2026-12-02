@@ -13,7 +13,7 @@ import { getGrade2BuiltinsForLessonType } from "@/lib/math-gen/builtins-grade2";
 import { getGrade3BuiltinsForLessonType } from "@/lib/math-gen/builtins-grade3";
 import { getGrade4BuiltinsForLessonType } from "@/lib/math-gen/builtins-grade4";
 import { getGrade5BuiltinsForLessonType } from "@/lib/math-gen/builtins-grade5";
-import { serverToTemplate } from "@/lib/math-gen/page-helpers";
+import { conditionWarning, serverToTemplate } from "@/lib/math-gen/page-helpers";
 import { useMathGen } from "./use-math-gen";
 import { generateBatch } from "@/lib/math-gen/generate";
 import { toBulkRows, downloadBulkXlsx } from "@/lib/math-gen/export-xlsx";
@@ -288,7 +288,13 @@ export default function AiGenerateMathPage() {
             </Button>
 
             {report && (
-              <div className="grid grid-cols-2 gap-2 text-center text-xs">
+              <div
+                className={
+                  report.skipped_condition > 0
+                    ? "grid grid-cols-3 gap-2 text-center text-xs"
+                    : "grid grid-cols-2 gap-2 text-center text-xs"
+                }
+              >
                 <div className="rounded-md border p-2">
                   <div className="text-lg font-bold text-emerald-600">{report.generated}</div>
                   <div className="text-muted-foreground">Đã sinh</div>
@@ -297,7 +303,18 @@ export default function AiGenerateMathPage() {
                   <div className="text-lg font-bold text-amber-600">{report.skipped_dup}</div>
                   <div className="text-muted-foreground">Trùng (bỏ)</div>
                 </div>
+                {report.skipped_condition > 0 && (
+                  <div className="rounded-md border p-2">
+                    <div className="text-lg font-bold text-amber-600">{report.skipped_condition}</div>
+                    <div className="text-muted-foreground">Không thoả điều kiện (bỏ)</div>
+                  </div>
+                )}
               </div>
+            )}
+            {report && conditionWarning(report) && (
+              <p role="status" className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-800">
+                {conditionWarning(report)}
+              </p>
             )}
           </CardContent>
         </Card>

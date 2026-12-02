@@ -53,22 +53,25 @@ export function evaluateCondition(
   }
 }
 
+/** Số lần bốc lại tối đa để tìm bộ biến thoả điều kiện (hộp soạn mẫu + test dùng chung hằng này). */
+export const CONDITION_MAX_ATTEMPTS = 2000;
+
 /**
- * Random biến đến khi thỏa điều kiện (reject-sampling). Tối đa maxAttempts,
- * nếu không đạt thì trả lần cuối (tránh kẹt vô hạn khi điều kiện bất khả thi).
+ * Random biến đến khi thỏa điều kiện (reject-sampling). Tối đa maxAttempts lần.
+ * Hết lượt mà không lần nào thoả → trả `null` (KHÔNG trả bộ số vi phạm: đề sinh ra sẽ sai quy luật).
+ * Không có điều kiện → luôn trả bộ biến.
  */
 export function resolveVarsWithCondition(
   vars: TemplateVar[],
   condition?: string | null,
-  maxAttempts = 100,
-): Record<string, string | number> {
-  let last = resolveVars(vars);
-  if (!condition || !condition.trim()) return last;
+  maxAttempts: number = CONDITION_MAX_ATTEMPTS,
+): Record<string, string | number> | null {
+  if (!condition || !condition.trim()) return resolveVars(vars);
   for (let i = 0; i < maxAttempts; i++) {
-    if (evaluateCondition(condition, last)) return last;
-    last = resolveVars(vars);
+    const sample = resolveVars(vars);
+    if (evaluateCondition(condition, sample)) return sample;
   }
-  return last;
+  return null;
 }
 
 /** Thế {name} trong text bằng giá trị. */

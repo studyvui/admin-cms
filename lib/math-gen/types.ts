@@ -84,6 +84,8 @@ export interface GeneratedMathQuestion {
 export interface MathGenReport {
   generated: number;
   skipped_dup: number;
+  /** Số câu BỎ vì mẫu có `condition` mà bốc biến mãi không thoả (điều kiện quá chặt). */
+  skipped_condition: number;
 }
 
 /** Input form lưu/sửa template (gửi backend). */
