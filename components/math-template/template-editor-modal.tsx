@@ -209,7 +209,7 @@ export function TemplateEditorModal({ open, onOpenChange, lessonType, grade, edi
               onChange={(e) => setCondition(e.target.value)}
             />
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Hệ thống random lại biến đến khi thỏa điều kiện. Chỉ dùng biến số, vd <code className="rounded bg-muted px-1">c &gt; b</code>, <code className="rounded bg-muted px-1">a &gt;= b &amp;&amp; a &lt;= 10</code>.
+              Hệ thống random lại biến tối đa {CONDITION_MAX_ATTEMPTS} lần để tìm bộ số thỏa điều kiện; câu nào vẫn không thỏa sẽ bị bỏ và trang báo số câu bị bỏ. Chỉ dùng biến số, vd <code className="rounded bg-muted px-1">c &gt; b</code>, <code className="rounded bg-muted px-1">a &gt;= b &amp;&amp; a &lt;= 10</code>. Ràng buộc kiểu &quot;số liên tiếp&quot; không viết được bằng điều kiện — hãy dùng mẫu dựng sẵn Dãy số.
             </p>
           </div>
 

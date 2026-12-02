@@ -52,3 +52,47 @@ test("chọn mẫu → Generate sinh câu → bật nút Xuất Excel", async ({
   await expect(page.getByText("Chọn mẫu → bấm Generate")).toHaveCount(0);
   await expect(page.getByText(/^✓/).first()).toBeVisible();
 });
+
+// Mục 82: mẫu có điều kiện bất khả thi không được sinh đề sai — trang báo rõ, không lọt câu nào.
+test("mẫu có điều kiện bất khả thi → Generate báo 'Không sinh được câu nào', Xuất Excel vẫn tắt", async ({ page }) => {
+  const api = new ApiMock()
+    .onGet(/^\/admin\/lessons$/, MATH_LESSONS)
+    .onGet(/^\/admin\/question-templates$/, [
+      {
+        id: "tpl-bat-kha-thi",
+        lessonType: "calculation",
+        skill: "calculation",
+        grade: 1,
+        text: "Mẫu điều kiện bất khả thi {a}",
+        formula: "a + 1",
+        condition: "a > 100",
+        vars: [{ name: "a", type: "number", min: 1, max: 10 }],
+        distractorCount: 3,
+        source: "user",
+      },
+    ]);
+  await api.install(page);
+  await page.goto("/ai-generate-math");
+
+  await page.getByText("Mẫu điều kiện bất khả thi {a}").click();
+  await page.getByRole("button", { name: /Generate — Sinh/ }).click();
+
+  await expect(page.getByText(/Không sinh được câu nào/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /Xuất Excel/ })).toBeDisabled();
+});
+
+test("hộp soạn mẫu: Preview với điều kiện bất khả thi → báo 'Điều kiện quá chặt', không lỗi JS", async ({ page }) => {
+  const pageErrors: Error[] = [];
+  page.on("pageerror", (e) => pageErrors.push(e));
+  await setup(page);
+  await page.goto("/ai-generate-math");
+
+  await page.getByRole("button", { name: /Thêm mẫu/ }).click();
+  await page.getByPlaceholder("Tính: {a} + {b} = ?").fill("Tính: {a} + 1 = ?");
+  await page.getByPlaceholder("a + b  hoặc  comparison").fill("a + 1");
+  await page.getByPlaceholder(/vd: a >= b/).fill("a > 100");
+  await page.getByRole("button", { name: /Preview/ }).click();
+
+  await expect(page.getByText(/Điều kiện quá chặt/)).toBeVisible();
+  expect(pageErrors).toHaveLength(0);
+});

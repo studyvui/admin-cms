@@ -4,6 +4,7 @@ import type { ServerTemplate } from "@/lib/math-gen/types";
 import {
   serverToTemplate,
   buildMathLessonByWeek,
+  conditionWarning,
 } from "@/lib/math-gen/page-helpers";
 
 describe("serverToTemplate", () => {
@@ -85,5 +86,23 @@ describe("buildMathLessonByWeek", () => {
     const m = buildMathLessonByWeek(lessons, 1);
     expect(m.size).toBe(1);
     expect(m.get(1)?.name).toBe("A");
+  });
+});
+
+describe("conditionWarning", () => {
+  it("không câu nào bị bỏ vì điều kiện → null", () => {
+    expect(conditionWarning({ generated: 10, skipped_dup: 0, skipped_condition: 0 })).toBeNull();
+  });
+
+  it("0 câu sinh được → báo rõ lý do bằng chữ", () => {
+    expect(conditionWarning({ generated: 0, skipped_dup: 0, skipped_condition: 10 })).toBe(
+      "Không sinh được câu nào: điều kiện của mẫu quá chặt so với khoảng giá trị của biến. Hãy thu hẹp khoảng giá trị hoặc sửa điều kiện.",
+    );
+  });
+
+  it("sinh được một phần → báo X/Y và số câu bị bỏ", () => {
+    const w = conditionWarning({ generated: 7, skipped_dup: 2, skipped_condition: 3 });
+    expect(w).toContain("7/10");
+    expect(w).toContain("3 câu bị bỏ");
   });
 });
