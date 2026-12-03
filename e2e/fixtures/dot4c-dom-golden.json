@@ -38,7 +38,7 @@
   "users:delete-path": "/admin/users/u-student-0001",
   "users:dialog-create": "8ec5723d71abad7c",
   "users:dialog-edit": "d0379d1af906b566",
-  "users:dialog-grant-vip": "3e73716a742a9167",
+  "users:dialog-grant-vip": "eecd013687f91ab6",
   "users:dialog-reset-password": "5412df89d296214f",
   "users:dialog-reset-progress": "bbbfcc76b20b28a9",
   "users:error": "03c9d41f850e0d30",

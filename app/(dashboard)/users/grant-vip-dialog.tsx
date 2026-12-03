@@ -87,6 +87,9 @@ export function GrantVipDialog({
               Chưa tích hợp VNPay/MoMo thật — đây là thao tác kích hoạt VIP thủ công, dùng khi
               bạn đã tự thu tiền ngoài hệ thống.
             </p>
+            <p className="text-muted-foreground">
+              Đơn mua qua mã QR trong ứng dụng: dùng trang <b>Chuyển khoản</b>, đừng cấp tay ở đây (tránh cấp trùng).
+            </p>
             <div className="space-y-1">
               <Label htmlFor="so-ngay-vip">Số ngày kích hoạt/gia hạn:</Label>
               <Input
