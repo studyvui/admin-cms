@@ -3,18 +3,20 @@
 // [PLAN.md muc 103 dot 2] Trang "Chuyển khoản": tra mã đơn (SV + 8 ký tự, nội dung chuyển khoản trên sao kê) rồi xác nhận
 // ĐÃ NHẬN TIỀN để kích hoạt gói. CHỈ orchestration — logic ở lib/bank-transfer, data ở ./use-bank-transfer.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { extractError } from "@/lib/errors";
 import { chuanHoaMa, dinhDangVnd, hopLeMa, trangThaiDon } from "@/lib/bank-transfer/bank-transfer";
+import type { BankTransferLookup, BoLocDon } from "@/lib/bank-transfer/bank-transfer";
 import { useAuth } from "@/hooks/use-auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useBankTransfer, useConfirmBankTransfer } from "./use-bank-transfer";
+import { useBankTransfer, useBankTransferList, useConfirmBankTransfer } from "./use-bank-transfer";
 import { ConfirmDialog } from "./confirm-dialog";
+import { OrdersListCard } from "./orders-list-card";
 
 const LOI_DINH_DANG = "Mã đơn gồm SV + 8 ký tự (chữ in hoa và số, không có I, O, 0, 1).";
 
@@ -23,9 +25,21 @@ export default function BankTransferPage() {
   const [input, setInput] = useState("");
   const [code, setCode] = useState("");
   const [loiNhap, setLoiNhap] = useState<string | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  // Đơn đang được xác nhận (từ khối "Tra mã" hoặc từ một dòng của danh sách) — null = hộp thoại đóng.
+  const [xacNhan, setXacNhan] = useState<BankTransferLookup | null>(null);
+
+  // Danh sách đơn: ô email lọc sau 300 ms (tránh gọi API mỗi phím gõ); đổi bộ lọc thì về trang 1.
+  const [qInput, setQInput] = useState("");
+  const [filters, setFilters] = useState<BoLocDon>({ q: "", status: "pending", days: 7, page: 1 });
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setFilters((f) => (f.q === qInput.trim() ? f : { ...f, q: qInput.trim(), page: 1 }));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [qInput]);
 
   const query = useBankTransfer(code);
+  const list = useBankTransferList(filters);
   const confirmMut = useConfirmBankTransfer();
 
   if (!hydrated) return null;
@@ -43,6 +57,11 @@ export default function BankTransferPage() {
     setLoiNhap(null);
     if (ma === code) void query.refetch();
     else setCode(ma);
+  };
+
+  const moXacNhan = (d: BankTransferLookup) => {
+    confirmMut.reset();
+    setXacNhan(d);
   };
 
   const don = query.data ?? null;
@@ -107,20 +126,31 @@ export default function BankTransferPage() {
             </p>
             {tt.canhBao && <p className="font-medium text-amber-700">{tt.canhBao}</p>}
             {tt.coTheXacNhan && (
-              <Button
-                onClick={() => {
-                  confirmMut.reset();
-                  setDialogOpen(true);
-                }}
-              >
-                Xác nhận đã nhận tiền
-              </Button>
+              <Button onClick={() => moXacNhan(don)}>Xác nhận đã nhận tiền</Button>
             )}
           </CardContent>
         </Card>
       )}
 
-      <ConfirmDialog open={dialogOpen} onOpenChange={setDialogOpen} don={don} confirmMut={confirmMut} />
+      <OrdersListCard
+        filters={filters}
+        setFilters={setFilters}
+        qInput={qInput}
+        setQInput={setQInput}
+        data={list.data ?? { items: [], total: 0, page: 1, limit: 20 }}
+        isLoading={list.isLoading}
+        error={list.error}
+        onConfirm={moXacNhan}
+      />
+
+      <ConfirmDialog
+        open={xacNhan !== null}
+        onOpenChange={(mo) => {
+          if (!mo) setXacNhan(null);
+        }}
+        don={xacNhan}
+        confirmMut={confirmMut}
+      />
     </div>
   );
 }
