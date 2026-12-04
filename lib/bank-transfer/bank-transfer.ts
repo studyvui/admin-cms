@@ -19,6 +19,69 @@ export interface BankTransferConfirmResult {
   endsAt: string;
 }
 
+// ── Danh sách đơn (GET /admin/payments/bank-transfer) ─────────────────────────────────────────────────────────────
+
+export interface BankTransferList {
+  items: BankTransferLookup[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export type LocTrangThai = "pending" | "succeeded" | "all";
+
+export interface BoLocDon {
+  q: string;
+  status: LocTrangThai;
+  days: number;
+  page: number;
+}
+
+export const LIMIT_DANH_SACH = 20;
+
+export const LOC_TRANG_THAI: ReadonlyArray<{ value: LocTrangThai; nhan: string }> = [
+  { value: "pending", nhan: "Đang chờ" },
+  { value: "succeeded", nhan: "Đã kích hoạt" },
+  { value: "all", nhan: "Tất cả" },
+];
+
+export const LOC_NGAY: ReadonlyArray<{ value: number; nhan: string }> = [
+  { value: 7, nhan: "7 ngày" },
+  { value: 30, nhan: "30 ngày" },
+  { value: 0, nhan: "Tất cả" },
+];
+
+/** Tham số truy vấn gửi backend: q chỉ có khi không rỗng (sau khi cắt khoảng trắng); còn lại luôn có. */
+export function dungThamSoDanhSach(f: BoLocDon): Record<string, string> {
+  const q = f.q.trim();
+  return {
+    ...(q ? { q } : {}),
+    status: f.status,
+    days: String(f.days),
+    page: String(f.page),
+    limit: String(LIMIT_DANH_SACH),
+  };
+}
+
+export function tongSoTrang(total: number, limit: number): number {
+  const l = Number.isFinite(limit) && limit > 0 ? limit : LIMIT_DANH_SACH;
+  return Math.max(1, Math.ceil(total / l));
+}
+
+/** Phản hồi không đúng hình dạng { items: mảng } (vd `[]` mặc định của ApiMock khi chưa khai báo) -> danh sách rỗng, không vỡ trang. */
+export function chuanHoaDanhSach(data: unknown): BankTransferList {
+  const rong: BankTransferList = { items: [], total: 0, page: 1, limit: LIMIT_DANH_SACH };
+  if (!data || typeof data !== "object" || Array.isArray(data)) return rong;
+  const d = data as Partial<BankTransferList>;
+  if (!Array.isArray(d.items)) return rong;
+  return {
+    items: d.items,
+    total: typeof d.total === "number" ? d.total : d.items.length,
+    page: typeof d.page === "number" ? d.page : 1,
+    limit: typeof d.limit === "number" ? d.limit : LIMIT_DANH_SACH,
+  };
+}
+
 const MA_DON_REGEX = /^SV[A-HJ-NP-Z2-9]{8}$/;
 
 /** Bo khoang trang, viet HOA — khach / admin hay go thuong hoac chep kem dau cach. */

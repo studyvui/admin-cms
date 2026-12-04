@@ -5,7 +5,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { bankTransferApi } from "@/lib/api/bank-transfer";
-import { hopLeMa } from "@/lib/bank-transfer/bank-transfer";
+import { chuanHoaDanhSach, dungThamSoDanhSach, hopLeMa } from "@/lib/bank-transfer/bank-transfer";
+import type { BoLocDon } from "@/lib/bank-transfer/bank-transfer";
 
 export const BANK_TRANSFER_KEY = "admin-bank-transfer";
 
@@ -19,11 +20,21 @@ export function useBankTransfer(code: string) {
   });
 }
 
+/** Danh sách đơn theo bộ lọc. Phản hồi sai hình dạng coi như rỗng (chuanHoaDanhSach); 404 (backend chưa có route) vẫn là lỗi để trang báo. */
+export function useBankTransferList(filters: BoLocDon) {
+  return useQuery({
+    queryKey: [BANK_TRANSFER_KEY, "list", filters],
+    queryFn: async () => chuanHoaDanhSach(await bankTransferApi.list(dungThamSoDanhSach(filters))),
+    retry: false,
+  });
+}
+
 export function useConfirmBankTransfer() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ code, receivedAmountVnd }: { code: string; receivedAmountVnd: number }) =>
       bankTransferApi.confirm(code, receivedAmountVnd),
-    onSuccess: (_data, vars) => queryClient.invalidateQueries({ queryKey: [BANK_TRANSFER_KEY, vars.code] }),
+    // Khoá tiền tố: phủ cả "tra mã" lẫn "danh sách" — xác nhận xong, đơn đổi trạng thái ở cả hai nơi.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [BANK_TRANSFER_KEY] }),
   });
 }
