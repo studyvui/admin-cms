@@ -26,12 +26,12 @@ npm test         # vitest run — hiện 335/335 PASS
 
 ## Demo accounts
 
-After running backend `npx prisma db seed`:
+After running backend `npx prisma db seed` (set `SEED_ADMIN_PASSWORD` and `SEED_USER_PASSWORD` first; the seed refuses to run without them):
 
 | Email                  | Password      | Role     |
 | ---------------------- | ------------- | -------- |
-| `admin@studyvui.vn`    | `admin123456` | `admin`  |
-| `editor@studyvui.vn`   | `demo1234`    | `editor` |
+| `admin@studyvui.vn`    | value of `SEED_ADMIN_PASSWORD` | `admin`  |
+| `editor@studyvui.vn`   | value of `SEED_USER_PASSWORD`  | `editor` |
 
 Only roles `admin`, `editor`, `qa` are allowed past the login screen.
 

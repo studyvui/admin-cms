@@ -288,10 +288,10 @@ Trong repo gốc `studyvui/frontend`:
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | `admin@studyvui.vn` | `admin123456` |
-| Editor | `editor@studyvui.vn` | `demo1234` |
+| Admin | `admin@studyvui.vn` | (do chủ dự án giữ, không ghi ở repo công khai) |
+| Editor | `editor@studyvui.vn` | (do chủ dự án giữ, không ghi ở repo công khai) |
 
-⚠️ Đổi password `demo1234` trước khi giao tài khoản editor cho nhân viên thật.
+⚠️ Repo này CÔNG KHAI: không ghi mật khẩu thật vào đây. Local: đặt `SEED_ADMIN_PASSWORD` và `SEED_USER_PASSWORD` trước khi chạy `npx prisma db seed` ở backend.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
