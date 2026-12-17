@@ -1,0 +1,82 @@
+// Builtin Toán Lớp 2 — phần C: 3 dạng bài CHUẨN GIÁO VIÊN (PLAN mục 108 đợt 1, 2026-12-17).
+// Phát hiện từ phiếu bài tập thật trên lớp; mẫu dùng các hàm này mang nhãn nguon = "giao_vien"
+// (builtins-grade2.ts). Phạm vi số bám SGK lớp 2: kết quả trong 1..100.
+import { rnd, mcFixed, type Gen } from "./builtins-grade2-gen-a";
+
+function pick<T>(arr: T[]): T {
+  return arr[rnd(0, arr.length - 1)];
+}
+
+/** Giữ các giá trị ≥ 1 và khác đáp án đúng; mcFixed tự bỏ trùng và lấy đủ 3. */
+function nhieu(correct: number, khac: number[]): string[] {
+  return khac.filter((v) => v >= 1 && v !== correct).map(String);
+}
+
+// ---------- T7 (tuần 7): nhiều hơn / ít hơn dạng NGƯỢC — biết A, tìm B ----------
+const TEN = ["Lan", "Mai", "Nam", "Hà", "Bình", "Cúc", "Tuấn", "Linh"];
+const VAT = ["viên bi", "cái kẹo", "quyển vở", "bông hoa", "con tem", "cái bút"];
+
+export function giaiToanHonKemNguoc(min: number, max: number): Gen {
+  return () => {
+    const a = rnd(min, max);
+    const nhieuHon = Math.random() < 0.5;
+    // B = a - k (nhiều hơn) cần k ≤ a - 1; B = a + k (ít hơn) cần a + k ≤ 100.
+    const kMax = nhieuHon ? Math.min(20, a - 1) : Math.min(20, 100 - a, a - 1);
+    const k = rnd(2, Math.max(2, kMax));
+    const dung = nhieuHon ? a - k : a + k;
+    const nham = nhieuHon ? a + k : a - k;
+    const so = nhieuHon ? "nhiều hơn" : "ít hơn";
+    const n1 = pick(TEN);
+    let n2 = pick(TEN);
+    while (n2 === n1) n2 = pick(TEN);
+    const v = pick(VAT);
+    const mau = rnd(0, 2);
+    let text: string;
+    if (mau === 0) text = `${n1} có ${a} ${v}, ${so} ${n2} ${k} ${v}. Hỏi ${n2} có mấy ${v}?`;
+    else if (mau === 1) text = `Rổ cam có ${a} quả, ${so} rổ quýt ${k} quả. Hỏi rổ quýt có mấy quả?`;
+    else text = `Đội ${n1} có ${a} bạn, ${so} đội ${n2} ${k} bạn. Hỏi đội ${n2} có mấy bạn?`;
+    return mcFixed(text, String(dung), nhieu(dung, [nham, dung + 1, dung - 1, dung + 10, dung + 2]));
+  };
+}
+
+// ---------- T16 (tuần 16): đổi tuần ra ngày, so sánh khoảng thời gian ----------
+export function doiTuanNgay(): Gen {
+  return () => {
+    const t = rnd(1, 4);
+    const kieu = rnd(0, 2);
+    if (kieu === 2) {
+      const dung = t * 7;
+      return mcFixed(
+        `Bé tập đàn ${t} tuần liền. Hỏi bé tập đàn bao nhiêu ngày?`,
+        String(dung),
+        nhieu(dung, [dung + 1, dung - 1, dung + 7, dung - 7, t * 10]),
+      );
+    }
+    const chenh = rnd(1, 10);
+    const dai = kieu === 0; // true: kì này dài hơn
+    const d = dai ? t * 7 + chenh : t * 7 - chenh;
+    // t = 1 và ngắn hơn: d = 7 - chenh có thể ≤ 0 → ép dài hơn.
+    const [dMoi, daiMoi] = d >= 1 ? [d, dai] : [t * 7 + chenh, true];
+    const dung = chenh;
+    const text = daiMoi
+      ? `Kì nghỉ trước dài ${t} tuần, kì nghỉ này dài ${dMoi} ngày. Kì nghỉ này dài hơn kì nghỉ trước mấy ngày?`
+      : `Kì nghỉ trước dài ${t} tuần, kì nghỉ này dài ${dMoi} ngày. Kì nghỉ này ngắn hơn kì nghỉ trước mấy ngày?`;
+    return mcFixed(text, String(dung), nhieu(dung, [dung + 1, dung - 1, dung + 7, Math.abs(dMoi - t), dung + 2]));
+  };
+}
+
+// ---------- T17-18 (tuần 18): dãy cộng đều bước lớn, điền ba số tiếp theo ----------
+export function daySoBuocLon(): Gen {
+  return () => {
+    const s = rnd(3, 12);
+    const a = rnd(1, 100 - 6 * s);
+    const n4 = a + 3 * s;
+    const ba = (buoc: number, dau: number) => `${dau + buoc}, ${dau + 2 * buoc}, ${dau + 3 * buoc}`;
+    const dung = ba(s, n4);
+    return mcFixed(
+      `Điền ba số tiếp theo: ${a}; ${a + s}; ${a + 2 * s}; ${n4}; ...`,
+      dung,
+      [ba(s - 1, n4), ba(s + 1, n4), `${n4 + 2 * s}, ${n4 + 3 * s}, ${n4 + 4 * s}`],
+    );
+  };
+}
