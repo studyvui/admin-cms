@@ -95,3 +95,36 @@ describe("daySoBuocLon (T17-18: dãy cộng đều bước 3–12, điền 3 s�
     }
   });
 });
+
+// ---------- Task 2: mẫu mới + nhãn nguồn ----------
+import { GRADE2_BUILTIN_TEMPLATES } from "../builtins-grade2";
+import { nhanNguon } from "../template-badge";
+
+describe("3 mẫu chuẩn giáo viên trong GRADE2_BUILTIN_TEMPLATES", () => {
+  const byId = (id: string) => GRADE2_BUILTIN_TEMPLATES.find((t) => t.id === id);
+
+  it("đúng 3 mẫu mang nguon = giao_vien, đúng tuần và lessonType", () => {
+    const gv = GRADE2_BUILTIN_TEMPLATES.filter((t) => t.nguon === "giao_vien").map((t) => t.id).sort();
+    expect(gv).toEqual(["TPL_G2_W07_E", "TPL_G2_W16_E", "TPL_G2_W18_G"]);
+    expect(byId("TPL_G2_W07_E")?.lessonType).toBe("word_problem");
+    expect(byId("TPL_G2_W16_E")?.lessonType).toBe("calendar_reading");
+    expect(byId("TPL_G2_W18_G")?.lessonType).toBe("sequence");
+  });
+
+  it("mỗi mẫu sinh được câu hợp lệ qua builtinGenerator", () => {
+    for (const id of ["TPL_G2_W07_E", "TPL_G2_W16_E", "TPL_G2_W18_G"]) {
+      const r = byId(id)!.builtinGenerator!(2, 1);
+      expect(r.options).toHaveLength(4);
+      expect(r.options).toContain(r.correct_answer);
+    }
+  });
+});
+
+describe("nhanNguon (huy hiệu trong admin-cms)", () => {
+  it("mẫu giáo viên → '✔ Chuẩn GV'", () => {
+    expect(nhanNguon({ nguon: "giao_vien" })).toEqual({ label: "✔ Chuẩn GV", chuan: true });
+  });
+  it("mẫu khác → 'Chưa kiểm chứng'", () => {
+    expect(nhanNguon({})).toEqual({ label: "Chưa kiểm chứng", chuan: false });
+  });
+});

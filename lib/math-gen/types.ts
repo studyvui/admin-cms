@@ -48,6 +48,8 @@ export interface MathTemplate {
   condition?: string;
   vars: TemplateVar[];
   distractorCount: number;
+  /** "giao_vien" = dạng bài chuẩn do giáo viên tạo (mục 108); không có = chưa kiểm chứng bởi giáo viên. */
+  nguon?: "giao_vien";
   /**
    * chỉ built-in dạng imperative (vd sequence): hàm sinh trực tiếp.
    * `params` tuỳ chọn: override range số (vd start/step của Dãy số) do admin chỉnh qua UI,

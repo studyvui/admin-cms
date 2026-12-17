@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { lessonTypeLabel, skillLabel } from "@/lib/math-gen/labels";
+import { nhanNguon } from "@/lib/math-gen/template-badge";
 import type { MathTemplate } from "@/lib/math-gen/types";
 
 // Mục 93 Đợt 4c: Card "Ngân hàng mẫu" tách nguyên văn từ page.tsx (state, handler vẫn ở page.tsx).
@@ -80,6 +81,12 @@ export function MathTemplateBankCard({
                           <Badge variant="outline" className="text-[10px] text-emerald-600">✏️ Custom</Badge>
                         )}
                         <Badge variant="secondary" className="text-[10px]">{skillLabel(t.skill)}</Badge>
+                        <Badge
+                          variant="outline"
+                          className={cn("text-[10px]", nhanNguon(t).chuan ? "text-green-700" : "text-slate-500")}
+                        >
+                          {nhanNguon(t).label}
+                        </Badge>
                         {t.formula !== "built-in" && (
                           <code className="rounded bg-muted px-1 text-[10px]">{t.formula}</code>
                         )}

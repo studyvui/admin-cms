@@ -96,3 +96,31 @@ test("hộp soạn mẫu: Preview với điều kiện bất khả thi → báo 
   await expect(page.getByText(/Điều kiện quá chặt/)).toBeVisible();
   expect(pageErrors).toHaveLength(0);
 });
+
+test("lớp 2 tuần 7: mẫu dạng ngược hiện '✔ Chuẩn GV', mẫu khác hiện 'Chưa kiểm chứng'", async ({ page }) => {
+  const tuan7 = {
+    ...MATH_LESSONS[0],
+    id: "44444207-4444-4444-8444-444444444444",
+    code: "G2_W07_MATH",
+    week: 7,
+    name: "Bảng trừ (qua 10); bài toán nhiều hơn, ít hơn",
+    lessonType: "word_problem",
+    skills: ["word_problem"],
+  };
+  await new ApiMock()
+    .onGet(/^\/admin\/lessons$/, [...MATH_LESSONS, tuan7])
+    .onGet(/^\/admin\/question-templates$/, [])
+    .install(page);
+  await page.goto("/ai-generate-math");
+  await page.getByRole("combobox").first().click();
+  await page.getByRole("option", { name: "Lớp 2" }).click();
+  await page.locator('input[type="number"][max="35"]').fill("7");
+
+  const mauNguoc = page.locator("div.cursor-pointer", { hasText: "dạng ngược" });
+  await expect(mauNguoc).toHaveCount(1);
+  await expect(mauNguoc.getByText("✔ Chuẩn GV", { exact: true })).toBeVisible();
+  await expect(page.getByText("✔ Chuẩn GV", { exact: true })).toHaveCount(1);
+
+  const mauCu = page.locator("div.cursor-pointer", { hasText: "Giải toán về ít hơn một số đơn vị" });
+  await expect(mauCu.getByText("Chưa kiểm chứng", { exact: true })).toBeVisible();
+});

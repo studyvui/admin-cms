@@ -31,13 +31,14 @@ import {
   demTongTien, chonToHopTien, doNLanThuoc, chuViHangRao, tauQuaCau, tinh3CsCong, tinh3CsTru,
   timPhepTinhSai, timChuSoDatCot, nhanDienKhoi, quyLuatHinhKhoi, pictograph,
 } from "./builtins-grade2-gen-b";
+import { giaiToanHonKemNguoc, doiTuanNgay, daySoBuocLon } from "./builtins-grade2-gen-c";
 // ---- het nhap (muc 93 Dot 4a) ----
 
 // ================================================================
 // GRADE2_BUILTIN_TEMPLATES — mirror đúng 35 node NODES trong lop2_logic.js.
 // Mỗi phần tử = 1 item feas="formula"|"engine" (bỏ feas="image", soạn tay sau).
 // ================================================================
-function T(id: string, lessonType: string, skill: string, text: string, gen: Gen): MathTemplate {
+function T(id: string, lessonType: string, skill: string, text: string, gen: Gen, nguon?: "giao_vien"): MathTemplate {
   return {
     id,
     source: "builtin",
@@ -48,6 +49,7 @@ function T(id: string, lessonType: string, skill: string, text: string, gen: Gen
     formula: "built-in",
     vars: [],
     distractorCount: 3,
+    ...(nguon ? { nguon } : {}),
     builtinGenerator: () => gen(),
   };
 }
@@ -99,6 +101,7 @@ export const GRADE2_BUILTIN_TEMPLATES: MathTemplate[] = [
   T("TPL_G2_W07_B", "calculation", "logic_reasoning", "Chọn phép tính kết quả bé nhất", chonPhepTinhKQLonNhat(11, 18)),
   T("TPL_G2_W07_C", "word_problem", "logic_reasoning", "Giải toán về nhiều hơn một số đơn vị", giaiToanHonKem(5, 20)),
   T("TPL_G2_W07_D", "word_problem", "logic_reasoning", "Giải toán về ít hơn một số đơn vị", giaiToanHonKem(5, 20)),
+  T("TPL_G2_W07_E", "word_problem", "logic_reasoning", "Giải toán nhiều hơn / ít hơn dạng ngược (biết A, tìm B)", giaiToanHonKemNguoc(10, 90), "giao_vien"),
 
   // W08 — Nặng hơn/nhẹ hơn; kg
   T("TPL_G2_W08_A", "calculation", "mental_math", "Tính nhẩm/hàng ngang (ôn tập)", tinhCongTru(1, 20, true)),
@@ -212,6 +215,7 @@ export const GRADE2_BUILTIN_TEMPLATES: MathTemplate[] = [
   T("TPL_G2_W16_B", "telling_time", "time_reasoning", "So giờ đến với giờ quy định", soGioMuonSom()),
   T("TPL_G2_W16_C", "calendar_reading", "time_reasoning", "Đọc lịch: tháng có bao nhiêu ngày", docLich()),
   T("TPL_G2_W16_D", "calendar_reading", "time_reasoning", "Suy luận thứ trong tuần", suyLuanThu()),
+  T("TPL_G2_W16_E", "calendar_reading", "time_reasoning", "Đổi tuần ra ngày, so sánh khoảng thời gian", doiTuanNgay(), "giao_vien"),
 
   // W17 — Ôn cộng trừ phạm vi 20, 100
   T("TPL_G2_W17_A", "calculation", "mental_math", "Tính nhẩm cộng/trừ phạm vi 20 và 100", tinhCongTru(1, 99, true)),
@@ -231,6 +235,7 @@ export const GRADE2_BUILTIN_TEMPLATES: MathTemplate[] = [
   T("TPL_G2_W18_D", "length_measurement", "comparison", "So sánh 2 đường đi (số liệu cho sẵn)", soSanh2DuongDi()),
   T("TPL_G2_W18_E", "calendar_reading", "time_reasoning", "Suy luận lịch: ngày X là thứ mấy", suyLuanThu()),
   T("TPL_G2_W18_F", "sequence", "sequence", "Chọn câu trả lời đúng (dãy số)", daySoLienTiep(10, 90, 2)),
+  T("TPL_G2_W18_G", "sequence", "sequence", "Dãy số cộng đều bước lớn, điền ba số tiếp theo", daySoBuocLon(), "giao_vien"),
 
   // W19 — Phép nhân; thừa số, tích
   T("TPL_G2_W19_A", "multiplication", "multiplication", "Chuyển phép cộng các số hạng bằng nhau thành phép nhân", vietTongThanhTich()),
