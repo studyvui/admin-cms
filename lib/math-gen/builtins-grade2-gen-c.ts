@@ -7,9 +7,9 @@ function pick<T>(arr: T[]): T {
   return arr[rnd(0, arr.length - 1)];
 }
 
-/** Giữ các giá trị ≥ 1 và khác đáp án đúng; mcFixed tự bỏ trùng và lấy đủ 3. */
+/** Giữ các giá trị trong 1..100 và khác đáp án đúng; mcFixed tự bỏ trùng và lấy đủ 3. */
 function nhieu(correct: number, khac: number[]): string[] {
-  return khac.filter((v) => v >= 1 && v !== correct).map(String);
+  return khac.filter((v) => v >= 1 && v <= 100 && v !== correct).map(String);
 }
 
 // ---------- T7 (tuần 7): nhiều hơn / ít hơn dạng NGƯỢC — biết A, tìm B ----------
@@ -21,8 +21,8 @@ export function giaiToanHonKemNguoc(min: number, max: number): Gen {
     const mau = rnd(0, 2);
     const a = rnd(min, mau === 2 ? Math.min(max, 45) : max); // "đội ... bạn": số người hợp lý
     const nhieuHon = Math.random() < 0.5;
-    // B = a - k (nhiều hơn) cần k ≤ a - 1; B = a + k (ít hơn) cần a + k ≤ 100.
-    const kMax = nhieuHon ? Math.min(20, a - 1) : Math.min(20, 100 - a, a - 1);
+    // Đáp án B = a ∓ k ≥ 1 (k ≤ a - 1) và lựa chọn nhiễu a ± k ≤ 100 (k ≤ 100 - a): mọi lựa chọn nằm trong 1..100.
+    const kMax = Math.min(20, 100 - a, a - 1);
     const k = rnd(2, Math.max(2, kMax));
     const dung = nhieuHon ? a - k : a + k;
     const nham = nhieuHon ? a + k : a - k;
@@ -35,7 +35,7 @@ export function giaiToanHonKemNguoc(min: number, max: number): Gen {
     if (mau === 0) text = `${n1} có ${a} ${v}, ${so} ${n2} ${k} ${v}. Hỏi ${n2} có mấy ${v}?`;
     else if (mau === 1) text = `Rổ cam có ${a} quả, ${so} rổ quýt ${k} quả. Hỏi rổ quýt có mấy quả?`;
     else text = `Đội ${n1} có ${a} bạn, ${so} đội ${n2} ${k} bạn. Hỏi đội ${n2} có mấy bạn?`;
-    return mcFixed(text, String(dung), nhieu(dung, [nham, dung + 1, dung - 1, dung + 10, dung + 2]));
+    return mcFixed(text, String(dung), nhieu(dung, [nham, dung + 1, dung - 1, dung + 10, dung + 2, dung - 2, dung - 10]));
   };
 }
 
@@ -69,7 +69,7 @@ export function doiTuanNgay(): Gen {
 export function daySoBuocLon(): Gen {
   return () => {
     const s = rnd(3, 12);
-    const a = rnd(1, 100 - 6 * s);
+    const a = rnd(1, 100 - 7 * s); // lựa chọn nhiễu 'bỏ sót số đầu' lên tới a + 7s: mọi số ≤ 100
     const n4 = a + 3 * s;
     const ba = (buoc: number, dau: number) => `${dau + buoc}, ${dau + 2 * buoc}, ${dau + 3 * buoc}`;
     const dung = ba(s, n4);

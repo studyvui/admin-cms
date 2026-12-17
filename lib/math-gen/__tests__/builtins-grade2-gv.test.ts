@@ -39,6 +39,16 @@ describe("giaiToanHonKemNguoc (T7: biết A, 'nhiều/ít hơn B k', tìm B)", (
     }
   });
 
+  it("mọi lựa chọn nằm trong 1..100 (phạm vi số của lớp 2)", () => {
+    const gen = giaiToanHonKemNguoc(10, 90);
+    for (let i = 0; i < RUNS; i++) {
+      for (const o of gen().options) {
+        expect(Number(o)).toBeGreaterThanOrEqual(1);
+        expect(Number(o)).toBeLessThanOrEqual(100);
+      }
+    }
+  });
+
   it("ngữ cảnh 'đội ... bạn' chỉ dùng số hợp lý (≤ 45 bạn)", () => {
     const gen = giaiToanHonKemNguoc(10, 90);
     for (let i = 0; i < RUNS; i++) {
@@ -100,6 +110,13 @@ describe("daySoBuocLon (T17-18: dãy cộng đều bước 3–12, điền 3 s�
         return y - x === z - y && Math.abs(y - x) !== s && Math.abs(Math.abs(y - x) - s) === 1;
       });
       expect(buocNhieu).toBe(true);
+    }
+  });
+
+  it("mọi số trong MỌI lựa chọn (kể cả lựa chọn sai) ≤ 100", () => {
+    const gen = daySoBuocLon();
+    for (let i = 0; i < RUNS; i++) {
+      for (const o of gen().options) for (const n of ints(o)) expect(n).toBeLessThanOrEqual(100);
     }
   });
 });
