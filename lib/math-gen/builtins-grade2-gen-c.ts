@@ -18,7 +18,8 @@ const VAT = ["viên bi", "cái kẹo", "quyển vở", "bông hoa", "con tem", "
 
 export function giaiToanHonKemNguoc(min: number, max: number): Gen {
   return () => {
-    const a = rnd(min, max);
+    const mau = rnd(0, 2);
+    const a = rnd(min, mau === 2 ? Math.min(max, 45) : max); // "đội ... bạn": số người hợp lý
     const nhieuHon = Math.random() < 0.5;
     // B = a - k (nhiều hơn) cần k ≤ a - 1; B = a + k (ít hơn) cần a + k ≤ 100.
     const kMax = nhieuHon ? Math.min(20, a - 1) : Math.min(20, 100 - a, a - 1);
@@ -30,7 +31,6 @@ export function giaiToanHonKemNguoc(min: number, max: number): Gen {
     let n2 = pick(TEN);
     while (n2 === n1) n2 = pick(TEN);
     const v = pick(VAT);
-    const mau = rnd(0, 2);
     let text: string;
     if (mau === 0) text = `${n1} có ${a} ${v}, ${so} ${n2} ${k} ${v}. Hỏi ${n2} có mấy ${v}?`;
     else if (mau === 1) text = `Rổ cam có ${a} quả, ${so} rổ quýt ${k} quả. Hỏi rổ quýt có mấy quả?`;

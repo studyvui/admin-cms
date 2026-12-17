@@ -38,6 +38,14 @@ describe("giaiToanHonKemNguoc (T7: biết A, 'nhiều/ít hơn B k', tìm B)", (
       expect(r.options).toContain(String(nham));
     }
   });
+
+  it("ngữ cảnh 'đội ... bạn' chỉ dùng số hợp lý (≤ 45 bạn)", () => {
+    const gen = giaiToanHonKemNguoc(10, 90);
+    for (let i = 0; i < RUNS; i++) {
+      const r = gen();
+      if (r.text.startsWith("Đội")) expect(ints(r.text)[0]).toBeLessThanOrEqual(45);
+    }
+  });
 });
 
 describe("doiTuanNgay (T16: đổi tuần ra ngày, so sánh khoảng thời gian)", () => {
