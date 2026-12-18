@@ -54,6 +54,16 @@ describe("demTuGiac — đếm từ hình học thật, kể cả hình ghép", 
   });
 });
 
+describe("demTuGiac — hình nơ (bow-tie)", () => {
+  it("2 đường chéo cắt nhau tại O + 2 cạnh dọc, không có cạnh trên / dưới → 0 (không phải tứ giác)", () => {
+    const x = hinh("NO", [
+      { ten: "A", x: 200, y: 200 }, { ten: "B", x: 800, y: 200 }, { ten: "C", x: 800, y: 500 }, { ten: "D", x: 200, y: 500 }, { ten: "O", x: 500, y: 350 },
+    ], [["A", "C"], ["C", "B"], ["B", "D"], ["D", "A"]]);
+    expect(kiemHinh(x)).toEqual([]);
+    expect(demTuGiac(x).tatCa).toBe(0);
+  });
+});
+
 describe("kiemHinh", () => {
   it("F1..F5 hợp lệ", () => {
     for (const h of [F1, F2, F3, F4, F5]) expect(kiemHinh(h)).toEqual([]);
