@@ -8,4 +8,7 @@
 import { GRADE2_BUILTIN_TEMPLATES } from "../lib/math-gen/builtins-grade2";
 import { buildTeacherRows } from "../lib/math-gen/teacher-rows";
 
-process.stdout.write(JSON.stringify(buildTeacherRows(GRADE2_BUILTIN_TEMPLATES), null, 2) + "\n");
+// Đợt 3 thêm mẫu giáo viên mới nên phải chọn rõ 3 mẫu của đợt 1 (nếu không sẽ xuất cả mẫu đợt 3 × 6 câu).
+const SO_CAU_DOT1 = { TPL_G2_W07_E: 6, TPL_G2_W16_E: 6, TPL_G2_W18_G: 6 };
+
+process.stdout.write(JSON.stringify(buildTeacherRows(GRADE2_BUILTIN_TEMPLATES, 6, SO_CAU_DOT1), null, 2) + "\n");

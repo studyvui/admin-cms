@@ -20,15 +20,25 @@ function lessonCodeOf(id: string): string {
   return `G${m[1]}_W${m[2]}_MATH`;
 }
 
-export function buildTeacherRows(templates: MathTemplate[], perTemplate = 6): TeacherRow[] {
+/**
+ * Sinh câu từ các mẫu giáo viên. `soCau` (id mẫu → số câu): có thì CHỈ xuất mẫu có trong đó, đúng số câu đó (đợt 3: mỗi tuần
+ * chia 6 câu cho nhiều dạng); id lạ hoặc không phải mẫu giáo viên → ném lỗi. Không có `soCau` → mọi mẫu giáo viên × `perTemplate`.
+ */
+export function buildTeacherRows(templates: MathTemplate[], perTemplate = 6, soCau?: Record<string, number>): TeacherRow[] {
   const rows: TeacherRow[] = [];
+  for (const id of Object.keys(soCau ?? {})) {
+    const t = templates.find((x) => x.id === id);
+    if (!t || t.nguon !== "giao_vien" || !t.builtinGenerator) throw new Error(`soCau: ${id} không phải mẫu giáo viên có bộ sinh`);
+  }
   for (const t of templates) {
     if (t.nguon !== "giao_vien" || !t.builtinGenerator) continue;
+    const can = soCau ? (soCau[t.id] ?? 0) : perTemplate;
+    if (can <= 0) continue;
     const seen = new Set<string>();
     let thu = 0;
-    while (seen.size < perTemplate) {
-      if (thu++ >= perTemplate * MAX_THU_MOI_CAU) {
-        throw new Error(`Mẫu ${t.id}: chỉ sinh được ${seen.size}/${perTemplate} đề khác nhau sau ${thu - 1} lần thử`);
+    while (seen.size < can) {
+      if (thu++ >= can * MAX_THU_MOI_CAU) {
+        throw new Error(`Mẫu ${t.id}: chỉ sinh được ${seen.size}/${can} đề khác nhau sau ${thu - 1} lần thử`);
       }
       const r = t.builtinGenerator(t.grade, 1);
       if (seen.has(r.text)) continue;
