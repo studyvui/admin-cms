@@ -80,3 +80,59 @@ export function daySoBuocLon(): Gen {
     );
   };
 }
+
+// ---------- Đợt 3 (2026-12-20): 3 dạng bài phát hiện thêm từ phiếu bài tập ----------
+/** Lọc ứng viên nhiễu: trong [min, max], khác đáp án; giữ NGUYÊN thứ tự vì mcFixed lấy 3 nhiễu đầu tiên. */
+function trong(ungVien: number[], dung: number, min: number, max: number): string[] {
+  return ungVien.filter((v) => v >= min && v <= max && v !== dung).map(String);
+}
+
+const BUOI = ["buổi tham quan", "buổi tập bơi", "buổi văn nghệ", "buổi học vẽ"];
+const THU = ["Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Chủ nhật"];
+
+// T16 (tuần 16): giờ kết thúc = giờ bắt đầu + số giờ kéo dài (không qua 12 giờ, tránh lẫn đổi giờ 12h / 24h)
+export function gioKetThuc(): Gen {
+  return () => {
+    const s = rnd(6, 10);
+    const d = rnd(1, Math.min(4, 12 - s));
+    const kt = s + d;
+    const buoi = pick(BUOI);
+    const text = `${buoi[0].toUpperCase()}${buoi.slice(1)} bắt đầu lúc ${s} giờ, kéo dài ${d} giờ. Hỏi ${buoi} kết thúc lúc mấy giờ?`;
+    // Nhiễu hay gặp: lấy hiệu thay vì tổng, rồi lệch một giờ, rồi lấy chính thời lượng / giờ bắt đầu.
+    const sai = trong([s - d, kt + 1, kt - 1, d, s], kt, 1, 12).map((n) => `${n} giờ`);
+    return mcFixed(text, `${kt} giờ`, sai);
+  };
+}
+
+// T16 (tuần 16): ngày của cùng một thứ ở tuần sau (+ 7) / tuần trước (− 7)
+export function ngayCungThu(): Gen {
+  return () => {
+    const thu = pick(THU);
+    const sau = Math.random() < 0.5;
+    const ngay = sau ? rnd(2, 21) : rnd(8, 28); // kết quả luôn trong 1..28 (tháng 2 vẫn đúng)
+    const kq = sau ? ngay + 7 : ngay - 7;
+    const lech = sau ? 1 : -1;
+    const text = `${thu} tuần này là ngày ${ngay}. ${thu} ${sau ? "tuần sau" : "tuần trước"} là ngày bao nhiêu?`;
+    // Nhiễu hay gặp: giữ nguyên ngày (quên cộng / trừ), lệch 1 ngày, nhầm 6 hoặc 8 ngày thay vì 7; kq ± 2 dự phòng cho biên
+    // (tuần trước, ngày 8 → đáp án 1 chỉ còn 2 ứng viên hợp lệ nếu thiếu hai số này).
+    return mcFixed(text, String(kq), trong([ngay, kq + 1, kq - 1, ngay + 6 * lech, ngay + 8 * lech, kq + 2, kq - 2], kq, 1, 31));
+  };
+}
+
+// T18 (tuần 18): tìm số thứ nhất (liền sau / liền trước), số thứ hai kẹp giữa, rồi tính tổng. Cận cách số thứ nhất đúng 2
+// nên chỉ có MỘT số thứ hai thoả đề.
+export function timHaiSoTheoDieuKien(): Gen {
+  return () => {
+    const sau = Math.random() < 0.5;
+    const x = sau ? rnd(10, 48) : rnd(13, 50); // tổng 2x + 3 hoặc 2x − 3 luôn ≤ 99
+    const s1 = sau ? x + 1 : x - 1;
+    const s2 = sau ? x + 2 : x - 2;
+    const c = sau ? x + 3 : x - 3;
+    const tong = s1 + s2;
+    const text = sau
+      ? `Số thứ nhất là số liền sau của ${x}. Số thứ hai lớn hơn số thứ nhất nhưng bé hơn ${c}. Tính tổng hai số.`
+      : `Số thứ nhất là số liền trước của ${x}. Số thứ hai bé hơn số thứ nhất nhưng lớn hơn ${c}. Tính tổng hai số.`;
+    // Nhiễu hay gặp: cộng số thứ nhất với cận, nhân đôi số thứ nhất, cộng số thứ hai với cận; dự phòng quanh đáp án.
+    return mcFixed(text, String(tong), trong([s1 + c, 2 * s1, s2 + c, tong - 1, tong + 1, tong + 10, tong - 10], tong, 1, 100));
+  };
+}

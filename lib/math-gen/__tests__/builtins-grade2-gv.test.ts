@@ -125,19 +125,23 @@ describe("daySoBuocLon (T17-18: dãy cộng đều bước 3–12, điền 3 s�
 import { GRADE2_BUILTIN_TEMPLATES } from "../builtins-grade2";
 import { nhanNguon } from "../template-badge";
 
-describe("3 mẫu chuẩn giáo viên trong GRADE2_BUILTIN_TEMPLATES", () => {
+describe("6 mẫu chuẩn giáo viên trong GRADE2_BUILTIN_TEMPLATES (đợt 1: 3 mẫu, đợt 3: 3 mẫu)", () => {
   const byId = (id: string) => GRADE2_BUILTIN_TEMPLATES.find((t) => t.id === id);
+  const GV_IDS = ["TPL_G2_W07_E", "TPL_G2_W16_E", "TPL_G2_W16_F", "TPL_G2_W16_G", "TPL_G2_W18_G", "TPL_G2_W18_H"];
 
-  it("đúng 3 mẫu mang nguon = giao_vien, đúng tuần và lessonType", () => {
+  it("đúng 6 mẫu mang nguon = giao_vien, đúng tuần và lessonType", () => {
     const gv = GRADE2_BUILTIN_TEMPLATES.filter((t) => t.nguon === "giao_vien").map((t) => t.id).sort();
-    expect(gv).toEqual(["TPL_G2_W07_E", "TPL_G2_W16_E", "TPL_G2_W18_G"]);
+    expect(gv).toEqual(GV_IDS);
     expect(byId("TPL_G2_W07_E")?.lessonType).toBe("word_problem");
     expect(byId("TPL_G2_W16_E")?.lessonType).toBe("calendar_reading");
+    expect(byId("TPL_G2_W16_F")?.lessonType).toBe("telling_time");
+    expect(byId("TPL_G2_W16_G")?.lessonType).toBe("calendar_reading");
     expect(byId("TPL_G2_W18_G")?.lessonType).toBe("sequence");
+    expect(byId("TPL_G2_W18_H")?.lessonType).toBe("calculation");
   });
 
   it("mỗi mẫu sinh được câu hợp lệ qua builtinGenerator", () => {
-    for (const id of ["TPL_G2_W07_E", "TPL_G2_W16_E", "TPL_G2_W18_G"]) {
+    for (const id of GV_IDS) {
       const r = byId(id)!.builtinGenerator!(2, 1);
       expect(r.options).toHaveLength(4);
       expect(r.options).toContain(r.correct_answer);

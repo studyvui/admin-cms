@@ -31,7 +31,7 @@ import {
   demTongTien, chonToHopTien, doNLanThuoc, chuViHangRao, tauQuaCau, tinh3CsCong, tinh3CsTru,
   timPhepTinhSai, timChuSoDatCot, nhanDienKhoi, quyLuatHinhKhoi, pictograph,
 } from "./builtins-grade2-gen-b";
-import { giaiToanHonKemNguoc, doiTuanNgay, daySoBuocLon } from "./builtins-grade2-gen-c";
+import { giaiToanHonKemNguoc, doiTuanNgay, daySoBuocLon, gioKetThuc, ngayCungThu, timHaiSoTheoDieuKien } from "./builtins-grade2-gen-c";
 // ---- het nhap (muc 93 Dot 4a) ----
 
 // ================================================================
@@ -216,6 +216,8 @@ export const GRADE2_BUILTIN_TEMPLATES: MathTemplate[] = [
   T("TPL_G2_W16_C", "calendar_reading", "time_reasoning", "Đọc lịch: tháng có bao nhiêu ngày", docLich()),
   T("TPL_G2_W16_D", "calendar_reading", "time_reasoning", "Suy luận thứ trong tuần", suyLuanThu()),
   T("TPL_G2_W16_E", "calendar_reading", "time_reasoning", "Đổi tuần ra ngày, so sánh khoảng thời gian", doiTuanNgay(), "giao_vien"),
+  T("TPL_G2_W16_F", "telling_time", "time_reasoning", "Giờ kết thúc = giờ bắt đầu + thời gian kéo dài", gioKetThuc(), "giao_vien"),
+  T("TPL_G2_W16_G", "calendar_reading", "time_reasoning", "Ngày của cùng thứ ở tuần sau / tuần trước", ngayCungThu(), "giao_vien"),
 
   // W17 — Ôn cộng trừ phạm vi 20, 100
   T("TPL_G2_W17_A", "calculation", "mental_math", "Tính nhẩm cộng/trừ phạm vi 20 và 100", tinhCongTru(1, 99, true)),
@@ -236,6 +238,7 @@ export const GRADE2_BUILTIN_TEMPLATES: MathTemplate[] = [
   T("TPL_G2_W18_E", "calendar_reading", "time_reasoning", "Suy luận lịch: ngày X là thứ mấy", suyLuanThu()),
   T("TPL_G2_W18_F", "sequence", "sequence", "Chọn câu trả lời đúng (dãy số)", daySoLienTiep(10, 90, 2)),
   T("TPL_G2_W18_G", "sequence", "sequence", "Dãy số cộng đều bước lớn, điền ba số tiếp theo", daySoBuocLon(), "giao_vien"),
+  T("TPL_G2_W18_H", "calculation", "logic_reasoning", "Tìm hai số theo điều kiện rồi tính tổng", timHaiSoTheoDieuKien(), "giao_vien"),
 
   // W19 — Phép nhân; thừa số, tích
   T("TPL_G2_W19_A", "multiplication", "multiplication", "Chuyển phép cộng các số hạng bằng nhau thành phép nhân", vietTongThanhTich()),
