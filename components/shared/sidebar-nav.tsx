@@ -19,6 +19,7 @@ import {
   LineChart,
   Newspaper,
   Landmark,
+  CalendarDays,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -77,6 +78,7 @@ const NAV_SECTIONS: NavSection[] = [
     title: "Phân tích",
     items: [
       { href: "/analytics", label: "Báo cáo phân tích", icon: LineChart, roles: ["admin"] },
+      { href: "/daily-report", label: "Báo cáo hằng ngày", icon: CalendarDays, roles: ["admin"] },
     ],
   },
   {

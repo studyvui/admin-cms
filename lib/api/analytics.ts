@@ -1,4 +1,5 @@
 import { apiGet } from "@/lib/api-client";
+import type { DailyReport } from "@/lib/daily-report/types";
 import type {
   AnalyticsOverview,
   ActiveLearnerPoint,
@@ -12,6 +13,8 @@ import type {
 // API báo cáo phân tích khách hàng (GĐ3) — 6 endpoint đọc từ /admin/analytics/*, tất cả admin-only
 // (backend @Roles(admin) ở class level admin-analytics.controller.ts).
 export const analyticsApi = {
+  dailyReport: (day: string) =>
+    apiGet<DailyReport>("/admin/analytics/daily-report", { params: { day } }),
   overview: () => apiGet<AnalyticsOverview>("/admin/analytics/overview"),
   activeLearners: (days: number) =>
     apiGet<ActiveLearnerPoint[]>("/admin/analytics/active-learners", {
