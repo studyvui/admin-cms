@@ -8,7 +8,6 @@ export function FunnelCard({ data }: { data: DailyReport["nguoiMoi"] }) {
     ["Xác minh email", data.xacMinh],
     ["Mở bài đầu", data.moBai],
     ["Đạt bài đầu", data.datBai],
-    ["Đã đạt và học từ 2 ngày", data.hocLai],
   ];
   return (
     <Card>
@@ -27,6 +26,9 @@ export function FunnelCard({ data }: { data: DailyReport["nguoiMoi"] }) {
             </div>
           </div>
         ))}
+        <p className="pt-2 text-sm text-muted-foreground">
+          Học từ 2 ngày: {formatTyLe({ tu: data.hocLai, mau: data.datDuNgay })} bé đã đạt bài đầu và đăng ký trước ngày này
+        </p>
       </CardContent>
     </Card>
   );

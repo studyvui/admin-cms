@@ -42,6 +42,7 @@ test.describe("Báo cáo hằng ngày", () => {
     for (const ten of ["Cần chú ý", "Người mới trong 7 ngày", "Chờ VIP", "Học gì", "Bài bị bỏ dở (7 ngày)", "Bài làm chậm (7 ngày)", "Quay lại học", "Hết VIP", "Xu hướng 14 ngày", "Giới hạn của số liệu"]) {
       await expect(page.getByRole("heading", { name: ten })).toBeVisible();
     }
+    await expect(page.getByText("Học từ 2 ngày: 8/9 bé đã đạt bài đầu và đăng ký trước ngày này")).toBeVisible();
     const dongBo = page.getByRole("row", { name: /MAU_01/ });
     await expect(dongBo).toContainText("5/7");
     await expect(dongBo).toContainText("Câu 1–3: 4");

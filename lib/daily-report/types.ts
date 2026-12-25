@@ -49,8 +49,8 @@ export interface DailyReport {
     phutMoiBeTruoc: number;
   };
   canChuY: string[];
-  /** hocLai: da dat bai dau VA hoc tu 2 ngay khac nhau (nen day so khong bao gio tang). */
-  nguoiMoi: { dangKy: number; xacMinh: number; moBai: number; datBai: number; hocLai: number };
+  /** datDuNgay: bé đã đạt bài đầu VÀ đăng ký trước ngày báo cáo; hocLai: trong số đó, bé học từ 2 ngày khác nhau. */
+  nguoiMoi: { dangKy: number; xacMinh: number; moBai: number; datBai: number; datDuNgay: number; hocLai: number };
   choVip: { trungViGio: number | null; dangCho: number; choQua24h: number };
   hocGi: HocGi[];
   boDo: DongBoDo[];

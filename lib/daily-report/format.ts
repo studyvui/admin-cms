@@ -49,6 +49,8 @@ export function khongCoDuLieu(r: DailyReport): boolean {
 }
 
 export const GIOI_HAN_SO_LIEU = [
+  "Phiên dừng vì hết tim cũng được tính là bỏ dở, vì hệ thống chưa ghi lại lúc hết tim.",
+  "\"Hết 15 phút\" xét theo cả ngày: bé bỏ bài từ sớm rồi học bài khác tới hết giờ vẫn được ghi như vậy.",
   "Bé mở lại một bài mà không trả lời câu nào thì không biết ngày mở lại.",
   "Câu trả lời khi ôn tập cũng tính vào số câu của bài, nên một số ít bài bỏ dở có thể hiện là làm hết.",
   "Gia hạn VIP đã hết hạn thì khoảng trống giữa hai lần bị coi là có VIP.",

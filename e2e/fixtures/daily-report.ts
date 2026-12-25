@@ -14,7 +14,7 @@ export const BAO_CAO_MAU: DailyReport = {
   tuNgay: "2026-12-20",
   tomTat: { dangKy: 6, dangKyTruoc: 4, coHoc: 11, coHocTruoc: 9, phutMoiBe: 14.5, phutMoiBeTruoc: 12 },
   canChuY: ['Bài "Phép cộng mẫu" (Toán lớp 2, tuần 3): 5/7 bé bỏ dở, phần lớn ở câu 1–3'],
-  nguoiMoi: { dangKy: 31, xacMinh: 26, moBai: 21, datBai: 14, hocLai: 8 },
+  nguoiMoi: { dangKy: 31, xacMinh: 26, moBai: 21, datBai: 14, datDuNgay: 9, hocLai: 8 },
   choVip: { trungViGio: 9, dangCho: 4, choQua24h: 3 },
   hocGi: [{ subject: "english", grade: 1, soBe: 7, soCau: 120 }],
   boDo: [
@@ -40,7 +40,7 @@ export const BAO_CAO_RONG: DailyReport = {
   tuNgay: "2026-12-20",
   tomTat: { dangKy: 0, dangKyTruoc: 0, coHoc: 0, coHocTruoc: 0, phutMoiBe: 0, phutMoiBeTruoc: 0 },
   canChuY: [],
-  nguoiMoi: { dangKy: 0, xacMinh: 0, moBai: 0, datBai: 0, hocLai: 0 },
+  nguoiMoi: { dangKy: 0, xacMinh: 0, moBai: 0, datBai: 0, datDuNgay: 0, hocLai: 0 },
   choVip: { trungViGio: null, dangCho: 0, choQua24h: 0 },
   hocGi: [],
   boDo: [],
