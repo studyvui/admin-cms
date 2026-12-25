@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { SidebarNav } from "@/components/shared/sidebar-nav";
 import { Topbar } from "@/components/shared/topbar";
 import { AuthGuard } from "@/components/shared/auth-guard";
+import { MailHealthBanner } from "@/components/shared/mail-health-banner";
 
 export default function DashboardLayout({
   children,
@@ -21,6 +22,7 @@ export default function DashboardLayout({
         </aside>
         <div className="flex flex-1 flex-col overflow-hidden">
           <Topbar />
+          <MailHealthBanner />
           <main className="flex-1 overflow-y-auto p-6">{children}</main>
         </div>
       </div>
